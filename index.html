@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="رأس‌گیری">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="description" content="محاسبه رأس فاکتور و چک به صورت هوشمند - Shirazi Accounting">
+    
+    <title>محاسبه رأس فاکتور و چک - Shirazi Accounting</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #059669;
+            --danger-color: #dc2626;
+            --bg-color: #f8fafc;
+            --safe-top: env(safe-area-inset-top);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 15px;
+            padding-top: calc(15px + var(--safe-top));
+            padding-bottom: calc(15px + var(--safe-bottom));
+            direction: rtl;
+            -webkit-text-size-adjust: 100%;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        h2 { 
+            color: #1e293b; 
+            margin: 0; 
+            font-size: 1.1em;
+        }
+        
+        h3 { 
+            color: var(--secondary-color); 
+            margin: 0 0 10px 0; 
+            font-size: 1em; 
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        @media (min-width: 850px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+            h2 {
+                font-size: 1.3em;
+            }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: #fff;
+        }
+
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 8px 5px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        th { 
+            background-color: #f1f5f9; 
+            color: #475569; 
+            font-weight: bold; 
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            text-align: center;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 16px !important;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 14px;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .btn-add { 
+            background-color: var(--primary-color); 
+            color: white; 
+            margin-top: 12px; 
+            width: 100%;
+        }
+        .btn-add:active { 
+            background-color: #1d4ed8; 
+        }
+
+        .btn-del { 
+            background-color: #fee2e2; 
+            color: var(--danger-color); 
+            padding: 6px 10px; 
+            font-size: 0.85em; 
+        }
+        .btn-del:active { 
+            background-color: #fecaca; 
+        }
+
+        .btn-calc {
+            background-color: var(--success-color);
+            color: white;
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1em;
+            margin-top: 25px;
+        }
+        .btn-calc:active { 
+            background-color: #047857; 
+        }
+
+        .btn-refresh {
+            background-color: var(--secondary-color);
+            color: white;
+            white-space: nowrap;
+        }
+        .btn-refresh:active {
+            background-color: #475569;
+        }
+
+        .result-box {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        @media (min-width: 600px) {
+            .result-box {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .result-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            border-right: 4px solid var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .result-label { 
+            color: var(--secondary-color); 
+            font-size: 0.85em; 
+            margin-bottom: 5px; 
+        }
+        .result-value { 
+            font-size: 1.2em; 
+            font-weight: bold; 
+            color: #0f172a; 
+        }
+
+        .total-row {
+            background-color: #f8fafc;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .manual-input-section {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #eff6ff;
+            border-radius: 8px;
+            border: 1px dashed var(--primary-color);
+        }
+
+        .manual-input-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .manual-input-container input {
+            flex: 1;
+        }
+
+        .btn-clear {
+            background-color: #fee2e2;
+            color: var(--danger-color);
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            font-size: 1.3em;
+            flex-shrink: 0;
+        }
+
+        .section-label {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 0.9em;
+        }
+
+        .hint-text {
+            display: block;
+            margin-top: 8px;
+            color: #64748b;
+            font-size: 0.8em;
+        }
+
+        /* Install Banner */
+        .install-banner {
+            display: none;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .install-banner.show {
+            display: flex;
+        }
+
+        .install-banner-text {
+            font-size: 0.9em;
+        }
+
+        .btn-install {
+            background: white;
+            color: var(--primary-color);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .btn-close-banner {
+            background: transparent;
+            color: white;
+            padding: 5px;
+            font-size: 1.2em;
+            opacity: 0.8;
+        }
+
+        /* Offline indicator */
+        .offline-indicator {
+            display: none;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 8px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 0.85em;
+        }
+
+        .offline-indicator.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Install Banner -->
+    <div class="install-banner" id="install-banner">
+        <span class="install-banner-text">📲 این برنامه را نصب کنید!</span>
+        <button class="btn btn-install" id="btn-install">نصب</button>
+        <button class="btn btn-close-banner" id="btn-close-banner">×</button>
+    </div>
+
+    <!-- Offline Indicator -->
+    <div class="offline-indicator" id="offline-indicator">
+        ⚠️ شما آفلاین هستید - برنامه همچنان کار می‌کند
+    </div>
+
+    <div class="card">
+        <div class="header">
+            <h2>🧮 Shirazi Accounting رأس‌گیری هوشمند</h2>
+            <button class="btn btn-refresh" id="btn-reset">🔄 پاکسازی</button>
+        </div>
+
+        <div class="grid">
+            <!-- ستون فاکتورها -->
+            <div>
+                <h3>۱. لیست فاکتورهای فروش</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>مبلغ (ریال)</th>
+                            <th>تاریخ سررسید</th>
+                            <th style="width:60px;">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoice-body">
+                        <tr>
+                            <td><input type="text" inputmode="numeric" class="amount-input" placeholder="0"></td>
+                            <td><input type="text" inputmode="numeric" class="date-input" placeholder="14050101"></td>
+                            <td>-</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td id="inv-total-sum">0</td>
+                            <td colspan="2">جمع مبالغ فاکتورها</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <button class="btn btn-add" id="btn-add-invoice">+ افزودن ردیف فاکتور</button>
+
+                <div class="manual-input-section">
+                    <label class="section-label">ورود دستی رأس فاکتورها:</label>
+                    <div class="manual-input-container">
+                        <input type="text" inputmode="numeric" id="manual-invoice-date" placeholder="14050101">
+                        <button class="btn btn-clear" id="btn-clear-manual">×</button>
+                    </div>
+                    <small class="hint-text">(اگر جدول بالا خالی باشد، این تاریخ ملاک محاسبه قرار می‌گیرد)</small>
+                </div>
+            </div>
+
+            <!-- ستون چک‌ها -->
+            <div>
+                <h3>۲. لیست چک‌های دریافتی</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>مبلغ (ریال)</th>
+                            <th>تاریخ سررسید</th>
+                            <th style="width:60px;">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="check-body">
+                        <tr>
+                            <td><input type="text" inputmode="numeric" class="amount-input" placeholder="0"></td>
+                            <td><input type="text" inputmode="numeric" class="date-input" placeholder="14050101"></td>
+                            <td>-</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td id="chk-total-sum">0</td>
+                            <td colspan="2">جمع مبالغ چک‌ها</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <button class="btn btn-add" id="btn-add-check">+ افزودن ردیف چک</button>
+            </div>
+        </div>
+
+        <button class="btn btn-calc" id="btn-calculate">📊 محاسبه نهایی و تعیین اختلاف</button>
+
+        <div class="result-box">
+            <div class="result-item">
+                <div class="result-label">میانگین سررسید فاکتورها (رأس فاکتور):</div>
+                <div id="res-inv-date" class="result-value">---</div>
+            </div>
+            <div class="result-item" style="border-right-color: var(--success-color);">
+                <div class="result-label">میانگین سررسید چک‌ها (رأس چک):</div>
+                <div id="res-chk-date" class="result-value">---</div>
+            </div>
+            <div class="result-item" style="border-right-color: var(--danger-color);">
+                <div class="result-label">اختلاف نهایی (فرجه میانگین):</div>
+                <div id="res-final-diff" class="result-value">---</div>
+            </div>
+        </div>
+    </div>
+
+    <p style="text-align: center; color: #94a3b8; font-size: 0.8em; margin-top: 20px;">
+        نسخه ۱.۰ | Shirazi Accounting PWA
+    </p>
+</div>
+
+<script>
+(function() {
+    'use strict';
+
+    // === Utility Functions ===
+    function formatNumber(value) {
+        var num = value.replace(/\D/g, '');
+        if (!num) return '';
+        return num.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function formatDate(value) {
+        var digits = value.replace(/\D/g, '').substring(0, 8);
+        if (digits.length <= 4) return digits;
+        if (digits.length <= 6) return digits.substring(0, 4) + '/' + digits.substring(4);
+        return digits.substring(0, 4) + '/' + digits.substring(4, 6) + '/' + digits.substring(6, 8);
+    }
+
+    function getRawNumber(value) {
+        return Number(value.replace(/\D/g, '')) || 0;
+    }
+
+    function jalaliToAbsoluteDays(dateStr) {
+        if (!dateStr || dateStr.indexOf('/') === -1) return null;
+        var parts = dateStr.split('/');
+        if (parts.length !== 3) return null;
+        
+        var y = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        var d = parseInt(parts[2], 10);
+        
+        if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+        if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+
+        var totalDays = (y - 1400) * 365.24219;
+        var monthOffsets = [0, 31, 62, 93, 124, 155, 186, 216, 246, 276, 306, 336];
+        totalDays += monthOffsets[m - 1] + d;
+        return totalDays;
+    }
+
+    function absoluteDaysToJalali(absDays) {
+        var y = Math.floor(absDays / 365.24219) + 1400;
+        var remainder = absDays % 365.24219;
+        var m, d;
+
+        if (remainder <= 186) {
+            m = Math.ceil(remainder / 31);
+            d = Math.round(remainder % 31) || 31;
+            if (remainder % 31 === 0) m = Math.floor(remainder / 31);
+        } else {
+            var secondHalf = remainder - 186;
+            m = Math.ceil(secondHalf / 30) + 6;
+            d = Math.round(secondHalf % 30) || 30;
+            if (secondHalf % 30 === 0) m = Math.floor(secondHalf / 30) + 6;
+        }
+
+        if (m === 0) { m = 1; d = 1; }
+        var ms = m < 10 ? '0' + m : '' + m;
+        var ds = d < 10 ? '0' + d : '' + d;
+        return y + '/' + ms + '/' + ds;
+    }
+
+    // === DOM References ===
+    var invoiceBody = document.getElementById('invoice-body');
+    var checkBody = document.getElementById('check-body');
+    var invTotalSum = document.getElementById('inv-total-sum');
+    var chkTotalSum = document.getElementById('chk-total-sum');
+    var manualInvoiceDate = document.getElementById('manual-invoice-date');
+    var resInvDate = document.getElementById('res-inv-date');
+    var resChkDate = document.getElementById('res-chk-date');
+    var resFinalDiff = document.getElementById('res-final-diff');
+
+    // === Calculate Totals ===
+    function calculateTotals() {
+        var invSum = 0;
+        var invAmounts = invoiceBody.querySelectorAll('.amount-input');
+        for (var i = 0; i < invAmounts.length; i++) {
+            invSum += getRawNumber(invAmounts[i].value);
+        }
+        invTotalSum.textContent = invSum.toLocaleString();
+
+        var chkSum = 0;
+        var chkAmounts = checkBody.querySelectorAll('.amount-input');
+        for (var j = 0; j < chkAmounts.length; j++) {
+            chkSum += getRawNumber(chkAmounts[j].value);
+        }
+        chkTotalSum.textContent = chkSum.toLocaleString();
+    }
+
+    // === Add Row ===
+    function addRow(tbody) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = 
+            '<td><input type="text" inputmode="numeric" class="amount-input" placeholder="0"></td>' +
+            '<td><input type="text" inputmode="numeric" class="date-input" placeholder="14050101"></td>' +
+            '<td><button class="btn btn-del">حذف</button></td>';
+        tbody.appendChild(tr);
+        attachRowEvents(tr, tbody);
+    }
+
+    // === Attach Events to Row ===
+    function attachRowEvents(tr, tbody) {
+        var amountInput = tr.querySelector('.amount-input');
+        var dateInput = tr.querySelector('.date-input');
+        var delBtn = tr.querySelector('.btn-del');
+
+        if (amountInput) {
+            amountInput.addEventListener('input', function() {
+                this.value = formatNumber(this.value);
+                calculateTotals();
+            });
+        }
+
+        if (dateInput) {
+            dateInput.addEventListener('input', function() {
+                this.value = formatDate(this.value);
+            });
+        }
+
+        if (delBtn) {
+            function handleDelete(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                tr.parentNode.removeChild(tr);
+                calculateTotals();
+            }
+            delBtn.addEventListener('click', handleDelete);
+            delBtn.addEventListener('touchend', handleDelete);
+        }
+    }
+
+    // === Initialize existing rows ===
+    function initExistingRows(tbody) {
+        var rows = tbody.querySelectorAll('tr');
+        for (var i = 0; i < rows.length; i++) {
+            var amountInput = rows[i].querySelector('.amount-input');
+            var dateInput = rows[i].querySelector('.date-input');
+
+            if (amountInput) {
+                amountInput.addEventListener('input', function() {
+                    this.value = formatNumber(this.value);
+                    calculateTotals();
+                });
+            }
+
+            if (dateInput) {
+                dateInput.addEventListener('input', function() {
+                    this.value = formatDate(this.value);
+                });
+            }
+        }
+    }
+
+    // === Main Calculation ===
+    function runCalculation() {
+        // Invoice calculation
+        var invWeightSum = 0;
+        var invAmountSum = 0;
+        var hasInvoiceData = false;
+
+        var invRows = invoiceBody.querySelectorAll('tr');
+        for (var i = 0; i < invRows.length; i++) {
+            var amtInput = invRows[i].querySelector('.amount-input');
+            var dateInput = invRows[i].querySelector('.date-input');
+            if (!amtInput || !dateInput) continue;
+
+            var amt = getRawNumber(amtInput.value);
+            var days = jalaliToAbsoluteDays(dateInput.value);
+
+            if (amt > 0 && days !== null) {
+                invWeightSum += amt * days;
+                invAmountSum += amt;
+                hasInvoiceData = true;
+            }
+        }
+
+        var finalInvAbsDays = null;
+        if (hasInvoiceData) {
+            finalInvAbsDays = invWeightSum / invAmountSum;
+        } else {
+            finalInvAbsDays = jalaliToAbsoluteDays(manualInvoiceDate.value);
+        }
+
+        // Check calculation
+        var chkWeightSum = 0;
+        var chkAmountSum = 0;
+        var hasCheckData = false;
+
+        var chkRows = checkBody.querySelectorAll('tr');
+        for (var j = 0; j < chkRows.length; j++) {
+            var amtInput2 = chkRows[j].querySelector('.amount-input');
+            var dateInput2 = chkRows[j].querySelector('.date-input');
+            if (!amtInput2 || !dateInput2) continue;
+
+            var amt2 = getRawNumber(amtInput2.value);
+            var days2 = jalaliToAbsoluteDays(dateInput2.value);
+
+            if (amt2 > 0 && days2 !== null) {
+                chkWeightSum += amt2 * days2;
+                chkAmountSum += amt2;
+                hasCheckData = true;
+            }
+        }
+
+        var finalChkAbsDays = null;
+        if (hasCheckData && chkAmountSum > 0) {
+            finalChkAbsDays = chkWeightSum / chkAmountSum;
+        }
+
+        // Display results
+        resInvDate.textContent = finalInvAbsDays ? absoluteDaysToJalali(finalInvAbsDays) : '---';
+        resChkDate.textContent = finalChkAbsDays ? absoluteDaysToJalali(finalChkAbsDays) : '---';
+
+        if (finalInvAbsDays && finalChkAbsDays) {
+            var diff = Math.round(finalChkAbsDays - finalInvAbsDays);
+            resFinalDiff.textContent = diff + ' روز';
+        } else {
+            resFinalDiff.textContent = '---';
+        }
+    }
+
+    // === Reset ===
+    function resetAll() {
+        invoiceBody.innerHTML = 
+            '<tr>' +
+            '<td><input type="text" inputmode="numeric" class="amount-input" placeholder="0"></td>' +
+            '<td><input type="text" inputmode="numeric" class="date-input" placeholder="14050101"></td>' +
+            '<td>-</td>' +
+            '</tr>';
+        
+        checkBody.innerHTML = 
+            '<tr>' +
+            '<td><input type="text" inputmode="numeric" class="amount-input" placeholder="0"></td>' +
+            '<td><input type="text" inputmode="numeric" class="date-input" placeholder="14050101"></td>' +
+            '<td>-</td>' +
+            '</tr>';
+
+        manualInvoiceDate.value = '';
+        invTotalSum.textContent = '0';
+        chkTotalSum.textContent = '0';
+        resInvDate.textContent = '---';
+        resChkDate.textContent = '---';
+        resFinalDiff.textContent = '---';
+
+        initExistingRows(invoiceBody);
+        initExistingRows(checkBody);
+    }
+
+    // === Event Listeners ===
+    function addButtonEvent(btn, handler) {
+        var triggered = false;
+        btn.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            triggered = true;
+            handler();
+        });
+        btn.addEventListener('click', function(e) {
+            if (!triggered) {
+                handler();
+            }
+            triggered = false;
+        });
+    }
+
+    // Add Invoice Row Button
+    addButtonEvent(document.getElementById('btn-add-invoice'), function() {
+        addRow(invoiceBody);
+    });
+
+    // Add Check Row Button
+    addButtonEvent(document.getElementById('btn-add-check'), function() {
+        addRow(checkBody);
+    });
+
+    // Calculate Button
+    addButtonEvent(document.getElementById('btn-calculate'), runCalculation);
+
+    // Reset Button
+    addButtonEvent(document.getElementById('btn-reset'), resetAll);
+
+    // Clear Manual Date Button
+    addButtonEvent(document.getElementById('btn-clear-manual'), function() {
+        manualInvoiceDate.value = '';
+    });
+
+    // Manual Invoice Date Input
+    manualInvoiceDate.addEventListener('input', function() {
+        this.value = formatDate(this.value);
+    });
+
+    // Initialize
+    initExistingRows(invoiceBody);
+    initExistingRows(checkBody);
+
+    // === PWA Install Prompt ===
+    var deferredPrompt;
+    var installBanner = document.getElementById('install-banner');
+    var btnInstall = document.getElementById('btn-install');
+    var btnCloseBanner = document.getElementById('btn-close-banner');
+
+    window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBanner.classList.add('show');
+    });
+
+    addButtonEvent(btnInstall, function() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function(choiceResult) {
+                deferredPrompt = null;
+                installBanner.classList.remove('show');
+            });
+        }
+    });
+
+    addButtonEvent(btnCloseBanner, function() {
+        installBanner.classList.remove('show');
+    });
+
+    // === Offline Detection ===
+    var offlineIndicator = document.getElementById('offline-indicator');
+
+    function updateOnlineStatus() {
+        if (navigator.onLine) {
+            offlineIndicator.classList.remove('show');
+        } else {
+            offlineIndicator.classList.add('show');
+        }
+    }
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    // === Register Service Worker ===
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(function(err) {
+            console.log('SW registration failed:', err);
+        });
+    }
+
+})();
+</script>
+
+</body>
+</html>
